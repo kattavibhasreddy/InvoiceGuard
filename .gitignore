@@ -7,3 +7,5 @@ instance/
 uploads/
 *.db
 .DS_Store
+
+.vercel
