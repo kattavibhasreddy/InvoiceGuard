@@ -14,13 +14,7 @@ The server accepts PDF, PNG, JPG and TIFF files, extracts a PDF text layer or fa
 
 For Vercel image uploads, add `OPENAI_API_KEY` to the `invoiceguard` project's Production Environment Variables and redeploy. Vercel does not include the native Tesseract executable, so the hosted vision path is required for reliable PNG/JPG extraction there. Never commit the key to the repository.
 
-For a no-backend visual walkthrough, open `index.html` or serve this folder with any static server:
-
-```bash
-npx serve .
-```
-
-The Flask app can be deployed using the included `render.yaml` to Render's free web-service tier, or the included `vercel.json`/`api/index.py` to Vercel. Vercel storage is ephemeral, so the Vercel demo is for review only; production needs durable encrypted storage. Static hosts can serve the walkthrough, but need a separate backend for upload/OCR/API behavior.
+The app is deployed with the included `vercel.json` and `api/index.py` adapter. Vercel storage is ephemeral, so the hosted demo is for review only; production needs durable encrypted storage.
 
 ## What is included
 
@@ -36,11 +30,11 @@ The Flask app can be deployed using the included `render.yaml` to Render's free 
 
 The queue is the product, not an OCR demo. Each item exposes confidence and the review screen puts source-derived values beside structured data. Suspicious values are shown inline, not hidden behind a generic score. Approval is explicit and never automatic.
 
-The Python path is the production-shaped demo; the root `index.html` is a dependency-free visual walkthrough with representative fixture data. The prototype deliberately stops before payment-system integration.
+The Flask path is the production-shaped demo. The prototype deliberately stops before payment-system integration.
 
 ## Known limits
 
-- The static walkthrough uses fixture data. The Flask app processes uploads and can call OpenAI only when configured.
+- The Flask app processes uploads and can call OpenAI only when configured.
 - The app exposes source text for inspection rather than rendering the original PDF beside extracted fields.
 - Image uploads are preprocessed with upscaling, contrast cleanup, green-line removal and small-angle deskew candidates. If `OPENAI_API_KEY` is configured, image uploads also use a vision extraction pass; without it, image quality remains bounded by the installed Tesseract binary.
 - Duplicate detection is local SQLite exact-file/invoice-number matching, not a live payment-ledger integration.
@@ -53,7 +47,7 @@ AI-assisted coding was used to produce the interface and documentation. The extr
 
 ## Verification
 
-The repository includes unit tests for extraction and validation plus five sample PDF fixtures in `sample_invoices/`. Run them with:
+The repository includes unit tests for extraction and validation plus the complete sample invoice set in `sample_invoices/` (including the PNG/JPG-style scan cases). Run them with:
 
 ```bash
 python -m unittest discover -s tests -v
