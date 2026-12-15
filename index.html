@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="InvoiceGuard helps council clerks review AI-extracted invoice data before payment." />
+    <title>InvoiceGuard â€” invoice review</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark">âœ“</span><span>Invoice<span class="brand-accent">Guard</span></span></div>
+        <div class="workspace-label">COUNCIL ACCOUNTS</div>
+        <nav aria-label="Primary navigation">
+          <button class="nav-item active" data-view="review"><span>â–£</span> Review queue <b>3</b></button>
+          <button class="nav-item" data-view="history"><span>â†º</span> History</button>
+          <button class="nav-item" data-view="settings"><span>âš™</span> Settings</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="privacy-note"><span class="lock">âŒ‘</span><div><strong>Private workspace</strong><small>Files stay in your browser</small></div></div>
+          <div class="user-chip"><div class="avatar">JR</div><div><strong>Jordan Reed</strong><small>Accounts clerk</small></div><span class="dots">â€¢â€¢â€¢</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar"><div class="breadcrumb">Accounts <span>/</span> <strong>Review queue</strong></div><div class="top-actions"><span class="help">? Help</span><div class="avatar">JR</div></div></header>
+        <section class="page" id="review-view">
+          <div class="page-heading"><div><p class="eyebrow">MONDAY, 14 OCTOBER 2024</p><h1>Good morning, Jordan</h1><p class="lede">Review AI-extracted invoices before they reach the payment system.</p></div><button class="button primary" id="uploadTop">ï¼‹ Upload invoice</button></div>
+          <div class="notice"><div class="notice-icon">i</div><div><strong>AI is an assistant, not an approver</strong><p>Check every highlighted field against the original document. Nothing is sent for payment until a clerk approves it.</p></div><button class="close-notice" aria-label="Dismiss notice">Ã—</button></div>
+          <div class="stats"><div class="stat-card"><span>Needs review</span><strong>3</strong><small class="orange">â— 1 high priority</small></div><div class="stat-card"><span>Approved today</span><strong>12</strong><small class="green">â†‘ 20% from last week</small></div><div class="stat-card"><span>Avg. review time</span><strong>2m 14s</strong><small class="muted">Target under 3m</small></div></div>
+          <div class="section-head"><div><h2>Invoices to review <span class="count">3</span></h2><p>Sorted by confidence â€” start with the items that need your attention.</p></div><div class="filters"><button class="filter active">All <span>3</span></button><button class="filter">High priority <span>1</span></button><button class="filter">Needs check <span>2</span></button></div></div>
+          <div class="invoice-layout"><div class="invoice-list" id="invoiceList"></div><div class="upload-card" id="dropZone"><div class="upload-icon">â†‘</div><h3>Upload another invoice</h3><p>Drop a PDF or scan here, or <button class="link-button" id="browseButton">browse files</button></p><small>PDF, JPG or PNG Â· up to 10 MB</small><input type="file" id="fileInput" hidden accept=".pdf,.jpg,.jpeg,.png" /></div></div>
+        </section>
+        <section class="page hidden" id="history-view"><div class="page-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h1>Review history</h1><p class="lede">A clear record of what was checked and by whom.</p></div></div><div class="empty-history"><div class="history-icon">â†º</div><h2>Nothing approved in this demo session</h2><p>Approved invoices will appear here with their review notes.</p></div></section>
+        <section class="page hidden" id="settings-view"><div class="page-heading"><div><p class="eyebrow">WORKSPACE</p><h1>Settings</h1><p class="lede">Guardrails for the council accounts team.</p></div></div><div class="settings-card"><div><strong>Require human review</strong><p>Always on for this prototype. AI output cannot auto-approve an invoice.</p></div><span class="toggle on">ON</span><div><strong>Duplicate check</strong><p>Match supplier, invoice number and total against the review queue.</p></div><span class="toggle on">ON</span></div></section>
+      </main>
+    </div>
+    <div class="modal-backdrop hidden" id="detailModal"><div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal">Ã—</button><div class="modal-eyebrow">INVOICE REVIEW</div><h2 id="modalTitle">Northstar Office Supplies</h2><p class="modal-subtitle">INV-2024-0917 Â· uploaded 2 minutes ago</p><div class="modal-grid"><div class="preview"><div class="paper"><div class="paper-line wide"></div><div class="paper-line"></div><div class="paper-line short"></div><div class="paper-rule"></div><div class="paper-table"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="paper-total"></div></div><span>Original preview Â· PDF</span></div><div class="extracted"><div class="confidence-banner"><span class="confidence-dot"></span><div><strong>High confidence Â· 94%</strong><small>One field needs your attention</small></div></div><div class="field-grid"><label>Vendor<span>Northstar Office Supplies</span></label><label>Invoice number<span>INV-2024-0917</span></label><label>Invoice date<span>17 Sep 2024</span></label><label>Due date<span class="flagged">17 Oct 2024 <em>Check date</em></span></label><label>Subtotal<span>₹1,240.00</span></label><label>Tax / VAT<span>₹248.00</span></label><label>Total<span>₹1,488.00</span></label><label>Duplicate check<span class="match">No match found</span></label></div><div class="line-items"><div class="items-head"><strong>Line items</strong><span>3 items Â· ₹1,240.00</span></div><div class="item-row"><span>Printer paper, A4 (20 boxes)</span><b>₹680.00</b></div><div class="item-row"><span>Recycled envelopes (10 packs)</span><b>₹360.00</b></div><div class="item-row"><span>Delivery</span><b>₹200.00</b></div></div></div></div><div class="review-note"><span>âœ¦</span><div><strong>Why this needs a check</strong><p>The due date is close to the invoice date. Confirm it matches the payment terms on the original.</p></div></div><div class="modal-footer"><button class="button secondary" id="requestInfo">Request info</button><button class="button approve" id="approveButton">âœ“ Approve for payment</button></div></div></div>
+    <div class="toast hidden" id="toast"><span>âœ“</span><div><strong>Invoice approved</strong><small>Added to review history. Payment is still handled by your payment system.</small></div></div>
+    <script src="app.js"></script>
+  </body>
+</html>
+
+
