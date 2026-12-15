@@ -11,6 +11,8 @@ The following cases are the acceptance set I would use for a first council revie
 | 5 | Invoice with due date very close to invoice date | Terms/date anomaly should be surfaced | Northstar due date is highlighted with â€œCheck dateâ€ and a plain-language reason | Compare the date to payment terms printed on the source |
 | 6 | Multi-page invoice with repeated footer totals | Line items should not be double-counted | Not implemented in static demo; production acceptance test must compare page-level extraction to a manual line-item count | Count source rows and reconcile subtotal, VAT and total |
 | 7 | Unsupported file / unreadable scan | User should get a safe error and a manual fallback | Upload UI accepts PDF/JPG/PNG and confirms intake; service-side validation is not present in this prototype | Try a corrupt PDF, password-protected PDF and oversized file in the production test harness |
+| 8 | `test2.png` lower-resolution invoice with multi-line descriptions | Upscale/preprocess, recover dates, line items, subtotal and total | Local preprocessed OCR recovered vendor, invoice date, 2 line items, subtotal ₹1,039.99 and total ₹1,140.87; invoice number was read as `INVIC48` rather than `INV1048` by OCR | Compare against the source image; use the configured vision cross-check for production accuracy |
+| 9 | `test3.png` slightly crossed scan with bright green horizontal line | Remove scan artifact, recover header/date and route dense table uncertainty safely | Green-line cleanup recovered the invoice date and INR normalization; the dense parts table remains a vision/OCR limitation and is not auto-approved | Compare all line items to the source; configure `OPENAI_API_KEY` for image vision extraction |
 
 ## What I checked in this repository
 
@@ -23,6 +25,6 @@ The following cases are the acceptance set I would use for a first council revie
 
 ## Remaining verification before production
 
-Run an annotated set of at least 100 representative council invoices, stratified by supplier, scan quality, language/currency and page count. Measure field-level precision/recall, duplicate-detection precision/recall, false approvals, review time and accessibility. Do not launch until the council agrees the false-approval threshold and the fallback process.
+Run an annotated set of at least 100 representative council invoices, stratified by supplier, scan quality, language/currency and page count. Measure field-level precision/recall, duplicate-detection precision/recall, false approvals, review time and accessibility. Do not launch until the council agrees the false-approval threshold and the fallback process. For images, set `TESSERACT_CMD` where local OCR is used, or `OPENAI_API_KEY` in Vercel to enable the vision cross-check.
 
 

@@ -15,11 +15,19 @@ def parse_decimal(text, pattern):
 def rule_extract(text):
     lines = [x.strip() for x in text.splitlines() if x.strip()]
     vendor = lines[0][:120] if lines else None
-    inv = re.search(r'(?:invoice\s*(?:no\.?|number|#)|inv\s*#)\s*[:#-]?\s*([A-Z0-9][A-Z0-9/-]{2,})', text, re.I)
-    dates = re.findall(r'(?:invoice\s*date|date\s*of\s*issue|date)\s*[:#-]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}-\d{2}-\d{2})', text, re.I)
-    due = re.search(r'due\s*date\s*[:#-]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}-\d{2}-\d{2})', text, re.I)
+    inv_candidates = re.findall(r'(?:invoice\s*(?:no\.?|number|#)|inv\s*#)\s*[:#-]?\s*([A-Z0-9][A-Z0-9/-]{2,})', text, re.I)
+    inv_candidates = [x for x in inv_candidates if x.upper() not in {'PHONE', 'NUMBER', 'DATE'}]
+    if not inv_candidates:
+        inv_candidates = re.findall(r'\b[A-Z]{1,5}\d{2,}\s*[-/]\s*\d{3,}\b|\bINV\d{3,}\b', text, re.I)
+    inv = inv_candidates[0] if inv_candidates else None
+    date_pattern = r'(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}-\d{2}-\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4})'
+    dates = re.findall(r'(?:invoice\s*date|date\s*of\s*issue|date)\s*[:#-]?\s*' + date_pattern, text, re.I)
+    if not dates:
+        dates = re.findall(date_pattern, text, re.I)
+    due_match = re.search(r'due\s*date\s*[:#-]?\s*' + date_pattern, text, re.I)
+    due = due_match.group(1) if due_match else None
     # This deployment is INR-only; normalize legacy/sample currency markers to INR.
-    currency = 'INR' if re.search(r'\u20b9|\bINR\b|\bRs\.?\b|£|\bGBP\b|€|\bEUR\b|\$|\bUSD\b', text, re.I) else None
+    currency = 'INR' if re.search(r'\u20b9|\bINR\b|\bRs\.?\b|£|\bGBP\b|€|\bEUR\b|\$|\bUSD\b|\b(?:subtotal|total|tax|vat|gst|pst)\b|\d+\.\d{2}', text, re.I) else None
     money_prefix = r'(?:[\u20b9£$€]|INR\s*|Rs\.?\s*|GBP\s*|USD\s*|EUR\s*)?'
     total = parse_decimal(text, rf'(?<!net )\b(?:grand\s*total|amount\s*due|total\s*due|total)\b\s*[: ]\s*{money_prefix}([\d,]+\.\d{{2}})')
     subtotal = parse_decimal(text, rf'(?:subtotal|net\s*total)\s*[: ]\s*{money_prefix}([\d,]+\.\d{{2}})')
@@ -29,7 +37,7 @@ def rule_extract(text):
         m = re.match(r'^(.+?)\s{1,}(\d+(?:\.\d+)?)\s+[\u20b9£$€]?([\d,]+\.\d{2})\s+[\u20b9£$€]?([\d,]+\.\d{2})$', line)
         if m and not re.search(r'(subtotal|total|vat|tax)', m.group(1), re.I):
             items.append({'description':m.group(1),'quantity':float(m.group(2)),'unit_price':money(m.group(3)),'line_total':money(m.group(4))})
-    return {'vendor':vendor,'invoice_number':inv.group(1) if inv else None,'invoice_date':dates[0] if dates else None,'due_date':due.group(1) if due else None,'currency':currency,'line_items':items,'subtotal':subtotal,'tax':tax,'total':total,'extraction_method':'rule-based fallback'}
+    return {'vendor':vendor,'invoice_number':inv,'invoice_date':dates[0] if dates else None,'due_date':due,'currency':currency,'line_items':items,'subtotal':subtotal,'tax':tax,'total':total,'extraction_method':'rule-based fallback'}
 
 def verify(data, file_hash, db_path):
     warnings, checks = [], []

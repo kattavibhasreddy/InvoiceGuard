@@ -40,6 +40,7 @@ The Python path is the production-shaped demo; the root `index.html` is a depend
 
 - The static walkthrough uses fixture data. The Flask app processes uploads and can call OpenAI only when configured.
 - The app exposes source text for inspection rather than rendering the original PDF beside extracted fields.
+- Image uploads are preprocessed with upscaling, contrast cleanup, green-line removal and small-angle deskew candidates. If `OPENAI_API_KEY` is configured, image uploads also use a vision extraction pass; without it, image quality remains bounded by the installed Tesseract binary.
 - Duplicate detection is local SQLite exact-file/invoice-number matching, not a live payment-ledger integration.
 - There is no login, malware scanning, retention policy, supplier master-data lookup, or accounting-system integration.
 - INR tax rules, dates, OCR quality and line-item arithmetic need production validation against council policy.
