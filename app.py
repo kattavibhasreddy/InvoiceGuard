@@ -196,6 +196,7 @@ def upload():
                 text = '[Image sent to configured vision extractor; raw OCR text was unavailable.]'
                 method = 'OpenAI vision fallback'
             except Exception as exc:
+                app.logger.exception('Vision extraction failed for %s', ext)
                 return jsonify(error='Could not read this image. The vision fallback also failed; check OPENAI_API_KEY and image format.', extraction_note=f'{method}; {type(exc).__name__}'), 422
         else:
             return jsonify(error='Could not read text. This may be a low-quality or skewed scan; preprocessing was attempted. Configure TESSERACT_CMD locally or OPENAI_API_KEY for hosted vision extraction.', extraction_note=method), 422
@@ -203,7 +204,8 @@ def upload():
         try:
             data, ai_note = ai_extract_image(str(path), ext)
             method = f'{method}; vision cross-check'
-        except Exception:
+        except Exception as exc:
+            app.logger.exception('Vision cross-check failed for %s; using OCR result', ext)
             data, ai_note = ai_extract(text)
     else:
         data, ai_note = ai_extract(text)
