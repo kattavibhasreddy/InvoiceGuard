@@ -197,7 +197,11 @@ def upload():
                 method = 'OpenAI vision fallback'
             except Exception as exc:
                 app.logger.exception('Vision extraction failed for %s', ext)
-                return jsonify(error='Could not read this image. The vision fallback also failed; check OPENAI_API_KEY and image format.', extraction_note=f'{method}; {type(exc).__name__}'), 422
+                if type(exc).__name__ == 'RateLimitError':
+                    message = 'The image was received, but OpenAI vision is rate-limited or out of quota. Check your OpenAI billing/usage limits, then retry.'
+                else:
+                    message = 'Could not read this image. The vision fallback failed; check the OpenAI key, model access and image format.'
+                return jsonify(error=message, extraction_note=f'{method}; {type(exc).__name__}'), 422
         else:
             return jsonify(error='Could not read text. This may be a low-quality or skewed scan; preprocessing was attempted. Configure TESSERACT_CMD locally or OPENAI_API_KEY for hosted vision extraction.', extraction_note=method), 422
     elif ext != 'pdf' and os.getenv('OPENAI_API_KEY'):
