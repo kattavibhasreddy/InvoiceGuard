@@ -12,6 +12,8 @@ flask --app app run
 
 The server accepts PDF, PNG, JPG and TIFF files, extracts a PDF text layer or falls back to Tesseract OCR, normalizes the review currency to INR, optionally calls OpenAI when `OPENAI_API_KEY` is configured, and applies deterministic validation before a record can be saved. Without an OpenAI key it uses the explainable rule-based fallback in `invoice_logic.py`.
 
+For Vercel image uploads, add `OPENAI_API_KEY` to the `invoiceguard` project's Production Environment Variables and redeploy. Vercel does not include the native Tesseract executable, so the hosted vision path is required for reliable PNG/JPG extraction there. Never commit the key to the repository.
+
 For a no-backend visual walkthrough, open `index.html` or serve this folder with any static server:
 
 ```bash
